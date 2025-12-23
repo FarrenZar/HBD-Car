@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Sweet 17!</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --soft-orange: #ffe5b4;
+            --dark-orange: #ffcc80;
+            --accent-red: #ff6b6b;
+            --white: #ffffff;
+            --text-dark: #4a4a4a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--soft-orange), #fff0f0);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-dark);
+        }
+
+        /* --- Landing Page Overlay --- */
+        #landing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--soft-orange);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s ease-out;
+        }
+
+        .envelope-btn {
+            background: var(--white);
+            padding: 20px 40px;
+            border-radius: 50px;
+            border: 2px solid var(--accent-red);
+            color: var(--accent-red);
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.2);
+            transition: transform 0.3s;
+            animation: pulse 2s infinite;
+        }
+
+        .envelope-btn:hover {
+            transform: scale(1.1);
+            background: var(--accent-red);
+            color: var(--white);
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 20px rgba(255, 107, 107, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+            }
+        }
+
+        /* --- Main Content --- */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            opacity: 0;
+            /* Hidden initially */
+            transform: translateY(50px);
+            transition: all 1s ease-out;
+        }
+
+        .visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Header Section */
+        header {
+            text-align: center;
+            padding: 50px 0;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            color: var(--accent-red);
+            text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            color: #d35400;
+            text-transform: uppercase;
+        }
+
+        /* Photo Frame */
+        .photo-frame {
+            width: 250px;
+            height: 250px;
+            margin: 20px auto;
+            border-radius: 50%;
+            border: 8px solid var(--white);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .photo-frame:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Wish Card */
+        .wish-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 15px 35px rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            text-align: center;
+        }
+
+        .wish-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #555;
+            white-space: pre-line;
+            /* Keeps line breaks */
+        }
+
+        /* Cake Animation */
+        .cake-container {
+            text-align: center;
+            margin: 40px 0;
+            font-size: 5rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        /* Floating Hearts Background */
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -100px;
+            background-color: var(--accent-red);
+            opacity: 0.6;
+            border-radius: 50%;
+            animation: floatUp 15s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Music Control */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--white);
+            padding: 10px;
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 3rem;
+            }
+
+            .wish-card {
+                padding: 25px;
+            }
+
+            .photo-frame {
+                width: 200px;
+                height: 200px;
+            }
+        }
+
+        /* --- GAYA GALERI BARU (2 Atas Lebar, 2 Bawah Kotak) --- */
+        .gallery-section {
+            margin-top: 50px;
+            text-align: center;
+            padding: 0 10px;
+            /* Jarak aman kiri kanan di HP */
+        }
+
+        .gallery-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: var(--accent-red);
+            margin-bottom: 20px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            /* Ini kuncinya: Membagi layar jadi 2 kolom sama besar (50% - 50%) */
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            /* Jarak antar foto */
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            background: white;
+            padding: 5px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.03);
+            /* Efek zoom dikit pas disentuh */
+        }
+
+        /* --- PENGATURAN UKURAN GAMBAR --- */
+
+        /* 1. Mengatur Foto Atas (Landscape) */
+        .gallery-item.landscape img {
+            width: 100%;
+            height: 180px;
+            /* Tinggi segini bikin foto terlihat lebar (landscape) */
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        /* 2. Mengatur Foto Bawah (Kotak) */
+        .gallery-item.kotak img {
+            width: 95%;
+            height: 320px;
+            /* Tinggi lebih besar, jadi terlihat kotak/tinggi */
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        /* Khusus HP: Kita kecilkan sedikit tingginya biar proporsional */
+        @media (max-width: 600px) {
+            .gallery-item.landscape img {
+                height: 120px;
+            }
+
+            .gallery-item.kotak img {
+                height: 160px;
+            }
+        }
+        /* --- GAYA MEMO PORTRAIT (Ala Instagram Story) --- */
+        .memo-section {
+            margin-top: 50px;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+
+        .memo-grid {
+            display: grid;
+            /* Membagi jadi 4 kolom di layar lebar */
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 10px;
+            padding: 0 10px;
+        }
+
+        .memo-item {
+            background: white;
+            padding: 4px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .memo-label {
+            font-size: 0.7rem;
+            color: var(--accent-red);
+            font-weight: bold;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 5px;
+        }
+
+        .memo-item img {
+            width: 100%;
+            height: 350px; /* Tinggi Portrait yang pas untuk screenshot HP */
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        /* Responsive: Kalau di HP, jadikan 2 kolom saja biar tidak kekecilan */
+        @media (max-width: 600px) {
+            .memo-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .memo-item img {
+                height: 250px; /* Di HP tingginya agak dikurangi */
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="landing-overlay">
+        <button class="envelope-btn" onclick="openSurprise()">💌 Buka Pesan Ini</button>
+    </div>
+
+    <div class="hearts" id="hearts-container"></div>
+
+    <audio id="bg-music" loop>
+        <source src="the winner is.mp3" type="audio/mpeg">
+        Browser Anda tidak mendukung audio.
+    </audio>
+
+    <div class="container" id="main-container">
+        <header>
+            <div class="subtitle">IT'S YOUR SPECIAL DAY</div>
+            <h1>Happy Sweet 17!</h1>
+            <h2 style="color: #ff6b6b;">Carolynn</h2>
+        </header>
+
+        <div class="photo-frame">
+            <img src="https://images.unsplash.com/photo-1464349153735-7db50ed83c84?auto=format&fit=crop&q=80&w=500"
+                alt="Birthday Person">
+        </div>
+
+        <div class="cake-container">🎂</div>
+
+        <div class="wish-card">
+            <p class="wish-text" id="typewriter-text"></p>
+        </div>
+
+        <div class="memo-section">
+            <h3 class="gallery-title">📱 Friends' Stories & Memos</h3>
+            
+            <div class="memo-grid">
+                
+                <div class="memo-item">
+                    <div class="memo-label">From: loudcov (Lauren)</div>
+                    <img src="img1.jpeg" alt="">
+                </div>
+
+                <div class="memo-item">
+                    <div class="memo-label">From: taniasugianto (Tania)</div>
+                    <img src="img2.jpeg" alt="">
+                </div>
+
+                <div class="memo-item">
+                    <div class="memo-label">From: sfrtrsf (Trifosa)</div>
+                    <img src="img3.jpeg" alt="">
+                </div>
+
+                <div class="memo-item">
+                    <div class="memo-label">From: tffny.tipyy_</div>
+                    <img src="img4.jpeg" alt="">
+                </div>
+
+                <div class="memo-item">
+                    <div class="memo-label">From: chllchll</div>
+                    <img src="img5.jpeg" alt="">
+                </div>
+
+                <div class="memo-item">
+                    <div class="memo-label">From: syachvs_</div>
+                    <img src="img6.jpeg" alt="">
+                </div>
+
+                <div class="memo-item">
+                    <div class="memo-label">From: ejaclynnm_</div>
+                    <img src="img7.jpeg" alt="">
+                </div>
+
+                <div class="memo-item">
+                    <div class="memo-label">From: dkt_gkga</div>
+                    <img src="img8.jpeg" alt="">
+                </div>
+
+                <div class="memo-item">
+                    <div class="memo-label">From: siawwding</div>
+                    <img src="img9.jpeg" alt="">
+                </div>
+
+                <div class="memo-item">
+                    <div class="memo-label">From: irenetedja_</div>
+                    <img src="img10.jpeg" alt="">
+                </div>
+                <div class="memo-item">
+                    <div class="memo-label">From: Santa</div>
+                    <img src="natal.jpg" alt="">
+                </div>
+                <div class="memo-item">
+                    <div class="memo-label">From: People on the next year</div>
+                    <img src="tahun baru.jpeg" alt="">
+                </div>
+                
+            </div>
+        </div>
+
+
+        <div class="gallery-section">
+            <h3 class="gallery-title">✨ Moments Together ✨</h3>
+
+            <div class="gallery-grid">
+
+                <div class="gallery-item landscape">
+                    <img src="1.jpeg"
+                        alt="Foto Lebar 1">
+                </div>
+                <div class="gallery-item landscape">
+                    <img src="2.jpeg"
+                        alt="Foto Lebar 2">
+                </div>
+
+                <div class="gallery-item kotak">
+                    <img src="3.jpeg"
+                        alt="Foto Kotak 1">
+                </div>
+                <div class="gallery-item kotak">
+                    <img src="4.jpeg"
+                        alt="Foto Kotak 2">
+                </div>
+            </div>
+        </div>
+        
+
+
+        <footer style="text-align: center; margin-top: 50px; font-size: 0.9rem; color: #888;">
+            <h2>Philippians 4:13 <br>
+            Segala perkara dapat kutanggung di dalam Dia yang memberi kekuatan kepadaku. <br><br></h2>
+            Made specially for you.
+        </footer>
+    </div>
+
+    <div class="music-control" onclick="toggleMusic()">
+        🎵
+    </div>
+
+    <script>
+        // --- KONFIGURASI PESAN ---
+        const message = `Hai Carolynn, Selamat Ulang Tahun yang ke-17! 🎉
+        
+        Selamat datang di umur yang baru. Aku harap di masa kedepannya senantiasa diberkati dan diberkahi. Semoga langkah ke depan makin jelas, semakin bijak, dan semua usaha yang dijalani berbuah baik.
+
+        Teruslah bersinar, teruslah bermimpi, dan jangan lupa untuk selalu berbahagia, raih apa yang diincar dan diberi kesempatan yang baru.
+
+        Sekali lagi, Happy Sweet Seventeen! 🥳✨`;
+
+        // --- LOGIC ---
+        const overlay = document.getElementById('landing-overlay');
+        const mainContainer = document.getElementById('main-container');
+        const audio = document.getElementById('bg-music');
+        const textElement = document.getElementById('typewriter-text');
+        let isMusicPlaying = false;
+
+        function openSurprise() {
+            // 1. Hilangkan overlay
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+
+                // 2. Munculkan konten utama
+                mainContainer.classList.add('visible');
+
+                // 3. Putar Musik
+                playMusic();
+
+                // 4. Efek Confetti Besar
+                fireConfetti();
+
+                // 5. Mulai ngetik teks
+                typeWriter();
+            }, 1000);
+        }
+
+        // Fungsi Confetti (Hiasan Meledak)
+        function fireConfetti() {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            var random = function (min, max) { return Math.random() * (max - min) + min; }
+
+            var interval = setInterval(function () {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+                // since particles fall down, start a bit higher than random
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: random(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: random(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        // Fungsi Typewriter (Efek mengetik)
+        let i = 0;
+        function typeWriter() {
+            if (i < message.length) {
+                textElement.textContent += message.charAt(i);
+                i++;
+                setTimeout(typeWriter, 35); // Kecepatan ngetik
+            }
+        }
+
+        // Musik Control
+        function playMusic() {
+            audio.play();
+            isMusicPlaying = true;
+        }
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                audio.pause();
+                isMusicPlaying = false;
+            } else {
+                audio.play();
+                isMusicPlaying = true;
+            }
+        }
+
+        // Generate Floating Hearts Background
+        function createHearts() {
+            const container = document.getElementById('hearts-container');
+            const heartCount = 20;
+
+            for (let j = 0; j < heartCount; j++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                // Random size
+                const size = Math.random() * 20 + 10 + 'px';
+                heart.style.width = size;
+                heart.style.height = size;
+                // Random position
+                heart.style.left = Math.random() * 100 + 'vw';
+                // Random animation delay
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                // Random speed
+                heart.style.animationDuration = Math.random() * 10 + 10 + 's';
+
+                container.appendChild(heart);
+            }
+        }
+
+        createHearts();
+    </script>
+</body>
+
+</html>
